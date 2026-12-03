@@ -73,6 +73,7 @@ export function HomePage() {
   const [ebooks, setEbooks] = useState<Ebook[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
   const [activePillarIndex, setActivePillarIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const { items: cartItems, addEbook } = useCartStore();
 
   useEffect(() => {
@@ -80,26 +81,24 @@ export function HomePage() {
     apiFetch<Article[]>('/articles?limit=3').then(setArticles).catch(() => {});
   }, []);
 
-  const activePillar = PILLARS[activePillarIndex];
+  useEffect(() => {
+    if (isPaused) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const timer = window.setInterval(() => {
+      setActivePillarIndex((prev) => (prev + 1) % PILLARS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
 
   return (
     <div className="space-y-20">
-      {/* 1. Dynamic Editorial Hero */}
+      {/* 1. Dynamic Editorial Hero (clean without topic tags or membership button) */}
       <section className="grid gap-12 lg:grid-cols-12 items-center pt-2">
         <div className="lg:col-span-7 space-y-6 animate-fade-up">
-          <div className="flex flex-wrap gap-2">
-            {PILLARS.map((pillar, idx) => (
-              <Link
-                key={pillar.id}
-                to={`/store?topic=${encodeURIComponent(pillar.topicName)}`}
-                onMouseEnter={() => setActivePillarIndex(idx)}
-                className="rounded-full border border-[#183B3A]/20 bg-white/85 px-3.5 py-1 text-xs font-semibold text-[#183B3A] hover:bg-[#183B3A] hover:text-white transition-colors"
-              >
-                {pillar.label}
-              </Link>
-            ))}
-          </div>
-
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.08] text-[#183B3A]">
             A better future starts with{' '}
             <span className="italic text-[#D77D61]">access,</span>{' '}
@@ -124,12 +123,6 @@ export function HomePage() {
               className="rounded-full bg-[#D77D61] text-white px-6 py-3 text-sm font-semibold hover:bg-[#D77D61]/90 transition-colors"
             >
               Read Awareness Hub
-            </Link>
-            <Link
-              to="/membership"
-              className="rounded-full border border-[#183B3A]/30 bg-white/80 text-[#183B3A] px-6 py-3 text-sm font-semibold hover:bg-white transition-colors"
-            >
-              £4.99/mo Membership
             </Link>
           </div>
         </div>
@@ -169,10 +162,12 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Interactive 3-Pillar Mission Explorer */}
+      {/* 2. Auto-Sliding Mission Carousel (no topic tags) */}
       <section
-        aria-label="Retrovital mission pillars"
-        className="rounded-3xl border border-[#183B3A]/10 bg-white p-6 sm:p-10 shadow-xs"
+        aria-label="Why we publish"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="rounded-3xl border border-[#183B3A]/10 bg-white p-6 sm:p-10 shadow-xs space-y-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#183B3A]/10 pb-5">
           <div>
@@ -182,63 +177,80 @@ export function HomePage() {
             <h2 className="font-serif text-3xl text-[#183B3A]">Why We Publish</h2>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Mission pillars">
-            {PILLARS.map((pillar, idx) => (
-              <button
-                key={pillar.id}
-                type="button"
-                role="tab"
-                aria-selected={activePillarIndex === idx}
-                onClick={() => setActivePillarIndex(idx)}
-                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
-                  activePillarIndex === idx
-                    ? 'bg-[#183B3A] text-white'
-                    : 'bg-[#F5F0E6] text-[#343A38] hover:bg-[#183B3A]/10'
-                }`}
-              >
-                {pillar.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsPaused((p) => !p)}
+              aria-label={isPaused ? 'Resume slideshow' : 'Pause slideshow'}
+              className="rounded-full border border-[#183B3A]/15 px-3 py-1 text-xs font-medium text-[#343A38] hover:border-[#183B3A]/40 cursor-pointer"
+            >
+              {isPaused ? 'Play' : 'Pause'}
+            </button>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Slide indicators">
+              {PILLARS.map((pillar, idx) => (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  aria-label={`Show slide ${idx + 1}`}
+                  aria-pressed={activePillarIndex === idx}
+                  onClick={() => setActivePillarIndex(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    activePillarIndex === idx
+                      ? 'w-7 bg-[#183B3A]'
+                      : 'w-2 bg-[#183B3A]/20 hover:bg-[#183B3A]/40'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-12 items-center pt-6">
-          <div className="lg:col-span-6 overflow-hidden rounded-2xl">
-            <img
-              key={activePillar.id}
-              src={activePillar.image}
-              alt={activePillar.imageAlt}
-              width={640}
-              height={400}
-              loading="lazy"
-              className="w-full h-64 sm:h-72 object-cover transition-opacity duration-300"
-            />
-          </div>
+        {/* Sliding Track */}
+        <div className="overflow-hidden">
+          <div
+            className="flex transition-transform duration-700 ease-in-out"
+            style={{ transform: `translateX(-${activePillarIndex * 100}%)` }}
+          >
+            {PILLARS.map((pillar) => (
+              <div
+                key={pillar.id}
+                className="w-full shrink-0 grid gap-8 lg:grid-cols-12 items-center"
+              >
+                <div className="lg:col-span-6 overflow-hidden rounded-2xl">
+                  <img
+                    src={pillar.image}
+                    alt={pillar.imageAlt}
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    className="w-full h-64 sm:h-72 object-cover"
+                  />
+                </div>
 
-          <div className="lg:col-span-6 space-y-4">
-            <span className="inline-block rounded-full bg-[#D77D61]/15 px-3 py-1 text-xs font-semibold text-[#D77D61]">
-              {activePillar.label}
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#183B3A]">
-              {activePillar.headline}
-            </h3>
-            <p className="text-sm sm:text-base text-[#343A38]/85 leading-relaxed">
-              {activePillar.copy}
-            </p>
-            <div className="flex flex-wrap gap-4 pt-2 text-sm font-semibold">
-              <Link
-                to={`/store?topic=${encodeURIComponent(activePillar.topicName)}`}
-                className="text-[#183B3A] hover:underline"
-              >
-                Browse {activePillar.label} E-Books →
-              </Link>
-              <Link
-                to={`/awareness?category=${activePillar.id}`}
-                className="text-[#D77D61] hover:underline"
-              >
-                Read {activePillar.label} Stories →
-              </Link>
-            </div>
+                <div className="lg:col-span-6 space-y-4">
+                  <h3 className="font-serif text-2xl sm:text-3xl text-[#183B3A]">
+                    {pillar.headline}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#343A38]/85 leading-relaxed">
+                    {pillar.copy}
+                  </p>
+                  <div className="flex flex-wrap gap-4 pt-2 text-sm font-semibold">
+                    <Link
+                      to={`/store?topic=${encodeURIComponent(pillar.topicName)}`}
+                      className="text-[#183B3A] hover:underline"
+                    >
+                      Browse {pillar.label} E-Books →
+                    </Link>
+                    <Link
+                      to={`/awareness?category=${pillar.id}`}
+                      className="text-[#D77D61] hover:underline"
+                    >
+                      Read {pillar.label} Stories →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
