@@ -44,6 +44,10 @@ markupsafe==3.0.4
     # via mako
 opentelemetry-api==1.45.3
     # via fastapi
+psycopg==3.3.9
+    # via retrovital-backend
+psycopg-binary==3.3.9 ; implementation_name != 'pypy'
+    # via psycopg
 pwdlib==0.4.2
     # via retrovital-backend
 pycparser==3.12 ; implementation_name != 'PyPy'
@@ -83,6 +87,7 @@ typing-extensions==4.16.0
     #   anyio
     #   fastapi
     #   opentelemetry-api
+    #   psycopg
     #   pydantic
     #   pydantic-core
     #   pydantic-settings
@@ -95,6 +100,8 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+tzdata==2026.6 ; sys_platform == 'win32'
+    # via psycopg
 urllib3==2.8.0
     # via requests
 uvicorn==0.55.0
