@@ -16,8 +16,9 @@ export function CheckoutSuccessPage() {
       </span>
       <h1 className="font-serif text-3xl text-[#153534]">Thank you for your order</h1>
       <p className="text-sm text-[#4E5653] leading-relaxed">
-        Stripe has redirected you back to Retrovital. Your e-book downloads and membership access
-        activate automatically as soon as our backend verifies the Stripe webhook event.
+        Your payment gateway has redirected you back to Retrovital. Your e-book downloads and
+        membership access activate automatically as soon as our backend verifies the payment
+        webhook event.
       </p>
       <div className="pt-2 flex flex-wrap justify-center gap-3">
         <Link

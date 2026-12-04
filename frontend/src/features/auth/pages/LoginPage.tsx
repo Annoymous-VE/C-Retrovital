@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../authStore';
-import { ErrorState } from '../../../components/common/StatusStates';
+import { ErrorState, LoadingState } from '../../../components/common/StatusStates';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
@@ -12,13 +12,21 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { login, register } = useAuthStore();
+  const { user, token, isCheckingAuth, login, register } = useAuthStore();
   const navigate = useNavigate();
-  const redirect = searchParams.get('redirect') || '/';
+  const redirect = searchParams.get('redirect') || '/store';
 
   useEffect(() => {
     setIsRegister(searchParams.get('mode') === 'register');
   }, [searchParams]);
+
+  if (isCheckingAuth) {
+    return <LoadingState message="Checking session…" />;
+  }
+
+  if (token && user) {
+    return <Navigate to={redirect} replace />;
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

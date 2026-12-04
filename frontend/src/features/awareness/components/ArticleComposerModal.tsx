@@ -109,10 +109,10 @@ export function ArticleComposerModal({
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl md:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-accent-700">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#B54E33]">
               Community Voices
             </span>
-            <h2 id="composer-modal-title" className="mt-1 font-serif text-2xl text-brand-950">
+            <h2 id="composer-modal-title" className="mt-1 font-serif text-2xl text-[#153534]">
               Share a story in the Awareness Hub
             </h2>
           </div>
@@ -120,36 +120,44 @@ export function ArticleComposerModal({
             type="button"
             onClick={onClose}
             aria-label="Close blog composer"
-            className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+            className="rounded-full border border-[#153534]/20 px-3.5 py-1.5 text-sm font-medium text-[#222927] hover:bg-[#F7F9F8] cursor-pointer"
           >
             Close
           </button>
         </div>
 
         {!user || !token ? (
-          <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50 p-5 text-sm text-brand-900">
+          <div className="mt-6 rounded-xl border border-[#153534]/15 bg-[#E9EFEA] p-5 text-sm text-[#153534]">
             <p className="font-medium">Sign in required to post a community story.</p>
-            <p className="mt-1 text-neutral-700">
+            <p className="mt-1 text-[#4E5653]">
               Please log in or create a free supporter account so your story displays your name and
               can be managed from your browser session.
             </p>
-            <div className="mt-4 flex gap-3">
-              <Link to="/login" onClick={onClose} className="btn-primary text-sm">
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                to="/login?redirect=/awareness"
+                onClick={onClose}
+                className="rounded-full bg-[#153534] px-5 py-2 text-sm font-semibold text-white hover:bg-[#153534]/90 transition-colors"
+              >
                 Log in / Register
               </Link>
-              <button type="button" onClick={onClose} className="btn-outline text-sm">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-[#153534]/25 bg-white px-5 py-2 text-sm font-semibold text-[#153534] hover:bg-[#F7F9F8] cursor-pointer transition-colors"
+              >
                 Cancel
               </button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <p className="text-xs text-neutral-600">
-              Posting as <strong className="text-brand-900">{user.full_name}</strong>
+            <p className="text-xs text-[#4E5653]">
+              Posting as <strong className="text-[#153534]">{user.full_name}</strong>
             </p>
 
             <div>
-              <label htmlFor="blog-title" className="mb-1 block text-sm font-medium text-neutral-800">
+              <label htmlFor="blog-title" className="mb-1 block text-sm font-medium text-[#222927]">
                 Headline *
               </label>
               <input
@@ -161,7 +169,7 @@ export function ArticleComposerModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. How peer study circles helped me through exam stress"
-                className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-brand-700 focus:outline-none"
+                className="w-full rounded-xl border border-[#153534]/20 bg-white px-3.5 py-2.5 text-sm text-[#222927] focus:border-[#153534] focus:outline-none"
               />
             </div>
 
@@ -169,7 +177,7 @@ export function ArticleComposerModal({
               <div>
                 <label
                   htmlFor="blog-category"
-                  className="mb-1 block text-sm font-medium text-neutral-800"
+                  className="mb-1 block text-sm font-medium text-[#222927]"
                 >
                   Category *
                 </label>
@@ -177,7 +185,7 @@ export function ArticleComposerModal({
                   id="blog-category"
                   value={categoryId}
                   onChange={(e) => setCategoryId(Number(e.target.value))}
-                  className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-brand-700 focus:outline-none"
+                  className="w-full rounded-xl border border-[#153534]/20 bg-white px-3.5 py-2.5 text-sm text-[#222927] focus:border-[#153534] focus:outline-none"
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
@@ -190,7 +198,7 @@ export function ArticleComposerModal({
               <div>
                 <label
                   htmlFor="blog-cover"
-                  className="mb-1 block text-sm font-medium text-neutral-800"
+                  className="mb-1 block text-sm font-medium text-[#222927]"
                 >
                   Cover image URL (optional)
                 </label>
@@ -200,7 +208,7 @@ export function ArticleComposerModal({
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
                   placeholder="https://..."
-                  className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-brand-700 focus:outline-none"
+                  className="w-full rounded-xl border border-[#153534]/20 bg-white px-3.5 py-2.5 text-sm text-[#222927] focus:border-[#153534] focus:outline-none"
                 />
               </div>
             </div>
@@ -208,7 +216,7 @@ export function ArticleComposerModal({
             <div>
               <label
                 htmlFor="blog-summary"
-                className="mb-1 block text-sm font-medium text-neutral-800"
+                className="mb-1 block text-sm font-medium text-[#222927]"
               >
                 Short summary *
               </label>
@@ -221,12 +229,12 @@ export function ArticleComposerModal({
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="One or two sentences summarising what readers will take away."
-                className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-brand-700 focus:outline-none"
+                className="w-full rounded-xl border border-[#153534]/20 bg-white px-3.5 py-2.5 text-sm text-[#222927] focus:border-[#153534] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="blog-body" className="mb-1 block text-sm font-medium text-neutral-800">
+              <label htmlFor="blog-body" className="mb-1 block text-sm font-medium text-[#222927]">
                 Full story *
               </label>
               <textarea
@@ -237,29 +245,33 @@ export function ArticleComposerModal({
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Write your experience, advice, or community update..."
-                className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm leading-relaxed focus:border-brand-700 focus:outline-none"
+                className="w-full rounded-xl border border-[#153534]/20 bg-white px-3.5 py-2.5 text-sm text-[#222927] leading-relaxed focus:border-[#153534] focus:outline-none"
               />
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800"
+                className="rounded-xl border border-[#B54E33]/30 bg-red-50 px-4 py-2.5 text-sm text-[#B54E33]"
               >
                 {error}
               </div>
             )}
 
             <div className="flex flex-wrap justify-end gap-3 pt-2">
-              <button type="button" onClick={onClose} className="btn-outline text-sm">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-[#153534]/25 bg-white px-5 py-2 text-sm font-semibold text-[#153534] hover:bg-[#F7F9F8] cursor-pointer transition-colors"
+              >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-primary text-sm disabled:opacity-60"
+                className="rounded-full bg-[#B54E33] px-5 py-2 text-sm font-semibold text-white hover:bg-[#9D4129] disabled:opacity-60 cursor-pointer transition-colors"
               >
-                {submitting ? 'Publishing...' : 'Publish Blog Post'}
+                {submitting ? 'Publishing…' : 'Publish Blog Post'}
               </button>
             </div>
           </form>

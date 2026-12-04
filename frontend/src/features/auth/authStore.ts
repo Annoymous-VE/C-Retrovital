@@ -11,6 +11,7 @@ export interface User {
 interface AuthState {
   token: string | null;
   user: User | null;
+  isCheckingAuth: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, fullName: string) => Promise<void>;
   fetchMe: () => Promise<void>;
@@ -18,10 +19,12 @@ interface AuthState {
 }
 
 const TOKEN_KEY = 'retrovital_token';
+const initialToken = localStorage.getItem(TOKEN_KEY);
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  token: localStorage.getItem(TOKEN_KEY),
+  token: initialToken,
   user: null,
+  isCheckingAuth: Boolean(initialToken),
 
   login: async (email, password) => {
     const res = await apiFetch<{ access_token: string }>('/auth/login', {
@@ -43,18 +46,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   fetchMe: async () => {
     const token = get().token;
-    if (!token) return;
+    if (!token) {
+      set({ isCheckingAuth: false });
+      return;
+    }
     try {
       const user = await apiFetch<User>('/auth/me', {}, token);
-      set({ user });
+      set({ user, isCheckingAuth: false });
     } catch {
       localStorage.removeItem(TOKEN_KEY);
-      set({ token: null, user: null });
+      set({ token: null, user: null, isCheckingAuth: false });
     }
   },
 
   logout: () => {
     localStorage.removeItem(TOKEN_KEY);
-    set({ token: null, user: null });
+    set({ token: null, user: null, isCheckingAuth: false });
   },
 }));

@@ -1,5 +1,5 @@
 import { RefObject } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuthStore } from '../../features/auth/authStore';
 import { useCartStore } from '../../features/cart/cartStore';
 
@@ -59,9 +59,13 @@ export function Sidebar({ onCloseMobile, closeButtonRef }: SidebarProps) {
           <NavLink to="/resources" className={linkClass} onClick={onCloseMobile}>
             <span>Free Resources</span>
           </NavLink>
-          <NavLink to="/resources#crisis" className={linkClass} onClick={onCloseMobile}>
-            <span className="text-[#B54E33] font-semibold">24/7 UK Crisis Support</span>
-          </NavLink>
+          <Link
+            to="/resources#crisis"
+            className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm whitespace-nowrap transition-colors text-[#B54E33] font-semibold hover:bg-[#F7F9F8]/80"
+            onClick={onCloseMobile}
+          >
+            <span>24/7 UK Crisis Support</span>
+          </Link>
           <NavLink to="/cart" className={linkClass} onClick={onCloseMobile}>
             <span>Basket ({cartCount})</span>
           </NavLink>

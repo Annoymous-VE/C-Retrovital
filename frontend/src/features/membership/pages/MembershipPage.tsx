@@ -137,8 +137,8 @@ export function MembershipPage() {
         ) : (
           <div className="space-y-4 pt-2 border-t border-[#FAF7F1]/15">
             <p className="text-xs text-[#FAF7F1]/80">
-              Processed securely via unified UK Stripe checkout. You can pair this membership with
-              £1.99 e-books in the same basket. Cancel anytime.
+              Processed securely via unified UK Stripe or PayPal checkout. You can pair this
+              membership with £1.99 e-books in the same basket. Cancel anytime.
             </p>
             <div className="flex flex-wrap gap-3">
               <button

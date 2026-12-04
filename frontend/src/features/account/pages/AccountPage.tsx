@@ -119,11 +119,13 @@ export function AccountPage() {
       if (!resp.ok) {
         throw new Error('Unable to download this e-book. Confirm payment or membership status.');
       }
+      const disposition = resp.headers.get('content-disposition');
+      const match = disposition?.match(/filename="?([^";\n]+)"?/i);
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${title.toLowerCase().replace(/\s+/g, '-')}.txt`;
+      link.download = match?.[1] || `${title.toLowerCase().replace(/\s+/g, '-')}.txt`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -337,7 +339,7 @@ export function AccountPage() {
                     to="/cart"
                     className="rounded-full bg-[#B54E33] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#9D4129]"
                   >
-                    Proceed to Stripe Checkout →
+                    Proceed to Checkout →
                   </Link>
                 </div>
               </div>

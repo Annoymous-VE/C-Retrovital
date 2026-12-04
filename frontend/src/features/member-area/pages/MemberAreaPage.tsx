@@ -85,11 +85,13 @@ export function MemberAreaPage() {
       if (!resp.ok) {
         throw new Error('Download unavailable. Please confirm your membership is active.');
       }
+      const disposition = resp.headers.get('content-disposition');
+      const match = disposition?.match(/filename="?([^";\n]+)"?/i);
       const blob = await resp.blob();
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = objectUrl;
-      link.download = filename;
+      link.download = match?.[1] || filename;
       link.click();
       URL.revokeObjectURL(objectUrl);
     } catch (err) {

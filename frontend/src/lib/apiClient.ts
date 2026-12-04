@@ -29,7 +29,13 @@ export async function apiFetch<T>(
     let detail = `Request failed (${response.status})`;
     try {
       const err = await response.json();
-      if (err?.detail) detail = err.detail;
+      if (typeof err?.detail === 'string') {
+        detail = err.detail;
+      } else if (Array.isArray(err?.detail) && err.detail.length > 0) {
+        detail = err.detail
+          .map((item: { msg?: string; loc?: unknown[] }) => item?.msg || JSON.stringify(item))
+          .join('; ');
+      }
     } catch {
       // ignore JSON parse error
     }

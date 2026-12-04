@@ -174,7 +174,7 @@ export function CartDrawer() {
               Proceed to Checkout →
             </Link>
             <p className="text-[11px] text-center text-[#4E5653]">
-              Secure UK Stripe checkout · GDPR preferences &amp; postcode captured on next step
+              Secure UK Stripe &amp; PayPal checkout · GDPR preferences &amp; postcode captured on next step
             </p>
           </div>
         )}

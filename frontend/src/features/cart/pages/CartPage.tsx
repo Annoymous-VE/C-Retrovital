@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../../lib/apiClient';
 import { formatGbp } from '../../../lib/formatCurrency';
@@ -34,12 +34,18 @@ export function CartPage() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const hasPrefilledRef = useRef(false);
+
   useEffect(() => {
-    if (user) {
-      if (!customerName) setCustomerName(user.full_name || '');
-      if (!customerEmail) setCustomerEmail(user.email || '');
+    if (user && !hasPrefilledRef.current) {
+      setCustomerName((prev) => prev || user.full_name || '');
+      setCustomerEmail((prev) => prev || user.email || '');
+      hasPrefilledRef.current = true;
     }
-  }, [user, customerName, customerEmail]);
+    if (!user) {
+      hasPrefilledRef.current = false;
+    }
+  }, [user]);
 
   const totals = computeCartTotals(items);
 
