@@ -3,9 +3,6 @@ import { Route, Routes } from 'react-router-dom';
 import { LoadingState } from '../components/common/StatusStates';
 
 // Lazy-load route pages to keep initial mobile download small
-const LandingPage = lazy(() =>
-  import('../features/home/pages/LandingPage').then((m) => ({ default: m.LandingPage })),
-);
 const HomePage = lazy(() =>
   import('../features/home/pages/HomePage').then((m) => ({ default: m.HomePage })),
 );
@@ -74,7 +71,7 @@ export function AppRouter() {
   return (
     <Suspense fallback={<LoadingState message="Loading page…" />}>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/store" element={<StorePage />} />
         <Route path="/store/:slug" element={<EbookDetailPage />} />

@@ -14,7 +14,7 @@ export function LoginPage() {
 
   const { login, register } = useAuthStore();
   const navigate = useNavigate();
-  const redirect = searchParams.get('redirect') || '/home';
+  const redirect = searchParams.get('redirect') || '/';
 
   useEffect(() => {
     setIsRegister(searchParams.get('mode') === 'register');
