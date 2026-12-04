@@ -31,6 +31,21 @@ class StripePaymentProvider(PaymentProvider):
         cancel_url: str,
         metadata: dict[str, str],
     ) -> CheckoutSessionResult:
+        # Use local demo checkout when Stripe test keys are still placeholders.
+        if not self.settings.stripe_secret_key or self.settings.stripe_secret_key.endswith("replace_me"):
+            from app.integrations.payments.mock_provider import MockPaymentProvider
+
+            return MockPaymentProvider("stripe").create_checkout_session(
+                order_id=order_id,
+                user_id=user_id,
+                customer_email=customer_email,
+                line_items=line_items,
+                has_subscription=has_subscription,
+                success_url=success_url,
+                cancel_url=cancel_url,
+                metadata=metadata,
+            )
+
         mode = "subscription" if has_subscription else "payment"
         stripe_items: list[dict[str, Any]] = []
 

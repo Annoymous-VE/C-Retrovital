@@ -3,8 +3,10 @@
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.logging import logger
 from app.integrations.marketing.base import MarketingProvider
+from app.integrations.marketing.brevo_provider import BrevoMarketingProvider
 from app.integrations.marketing.mock_provider import MockMarketingProvider
 from app.models.customer import MarketingContact
 
@@ -21,11 +23,12 @@ def record_customer_contact(
     provider: MarketingProvider | None = None,
 ) -> MarketingContact:
     """Store customer contact & consent; sync to marketing provider only if opted in."""
+    normalized_postcode = " ".join(postcode.strip().upper().split()) if postcode and postcode.strip() else None
     contact = MarketingContact(
         email=email,
         full_name=full_name,
         segment=segment,
-        postcode=postcode.strip() if postcode else None,
+        postcode=normalized_postcode,
         marketing_consent=marketing_consent,
         consent_timestamp=datetime.now(timezone.utc) if marketing_consent else None,
         consent_version=consent_version,
@@ -35,12 +38,19 @@ def record_customer_contact(
     db.flush()
 
     if marketing_consent:
-        active_provider = provider or MockMarketingProvider()
+        if provider is not None:
+            active_provider = provider
+        elif get_settings().marketing_provider == "brevo":
+            active_provider = BrevoMarketingProvider()
+        else:
+            active_provider = MockMarketingProvider()
         try:
             synced = active_provider.sync_contact(
                 email=email,
                 full_name=full_name,
                 segment=segment,
+                postcode=normalized_postcode,
+                consent_version=consent_version,
             )
             contact.synced_to_provider = synced
         except Exception as exc:

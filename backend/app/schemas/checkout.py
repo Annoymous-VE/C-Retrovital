@@ -27,6 +27,7 @@ class CheckoutSessionRequest(BaseModel):
     postcode: str | None = Field(default=None, max_length=20)
     marketing_consent: bool = False
     consent_version: str = "demo-v1"
+    payment_provider: str = Field(default="stripe", pattern="^(stripe|paypal)$")
     attribution: AttributionIn | None = None
 
 
@@ -34,6 +35,7 @@ class CheckoutSessionResponse(BaseModel):
     order_id: int
     checkout_url: str
     session_id: str
+    payment_provider: str
     total_pence: int
     currency: str
     impact_message: str
@@ -46,6 +48,7 @@ class OrderItemOut(BaseModel):
     title: str
     unit_price_pence: int
     quantity: int
+    funded_units: int
 
     model_config = {"from_attributes": True}
 
@@ -53,6 +56,7 @@ class OrderItemOut(BaseModel):
 class OrderOut(BaseModel):
     id: int
     status: str
+    payment_provider: str
     total_pence: int
     currency: str
     customer_name: str

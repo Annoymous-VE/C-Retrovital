@@ -18,7 +18,7 @@ class ArticleCategory(Base):
 
 
 class Article(Base):
-    """Educational article in the Awareness Hub."""
+    """Educational or community-submitted article in the Awareness Hub."""
 
     __tablename__ = "articles"
 
@@ -28,9 +28,11 @@ class Article(Base):
     summary: Mapped[str] = mapped_column(String(500), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     author_name: Mapped[str] = mapped_column(String(150), default="Retrovital Editorial", nullable=False)
+    author_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
     cover_image: Mapped[str] = mapped_column(String(500), default="", nullable=False)
     category_id: Mapped[int] = mapped_column(ForeignKey("article_categories.id"), nullable=False, index=True)
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    moderation_status: Mapped[str] = mapped_column(String(30), default="published", nullable=False)
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     published_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False

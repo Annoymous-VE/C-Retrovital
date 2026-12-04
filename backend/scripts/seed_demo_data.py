@@ -102,6 +102,7 @@ def seed() -> None:
             {
                 "title": "The Calm Mind Workbook",
                 "slug": "calm-mind-workbook",
+                "sku": "RV-EB-001",
                 "short_description": "Practical everyday exercises for managing stress and anxious thoughts.",
                 "description": (
                     "Sample demo e-book. A structured, accessible workbook introducing grounding "
@@ -118,6 +119,7 @@ def seed() -> None:
             {
                 "title": "Learning Without Burnout",
                 "slug": "learning-without-burnout",
+                "sku": "RV-EB-002",
                 "short_description": "Sustainable study habits and focus strategies for students and lifelong learners.",
                 "description": (
                     "Sample demo e-book. Designed for learners balancing education, work, and wellbeing "
@@ -134,6 +136,7 @@ def seed() -> None:
             {
                 "title": "Building Local Circles",
                 "slug": "building-local-circles",
+                "sku": "RV-EB-003",
                 "short_description": "A practical guide to starting welcoming, inclusive neighbourhood initiatives.",
                 "description": (
                     "Sample demo e-book. Step-by-step ideas for organising local reading groups, "
@@ -150,13 +153,14 @@ def seed() -> None:
             {
                 "title": "The Focus & Deep Reading Guide",
                 "slug": "focus-deep-reading-guide",
+                "sku": "RV-EB-004",
                 "short_description": "Reclaiming attention and deep comprehension in a noisy digital world.",
                 "description": (
                     "Sample demo e-book. Techniques for structured reading, note-taking, and "
                     "calm cognitive focus."
                 ),
                 "topic": "Education",
-                "price_pence": 299,
+                "price_pence": 199,
                 "cover_image": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=600&q=80",
                 "file_key": "ebooks/learning-without-burnout.txt",
                 "is_early_access": False,
@@ -166,13 +170,14 @@ def seed() -> None:
             {
                 "title": "Shared Tables, Stronger Streets",
                 "slug": "shared-tables-stronger-streets",
+                "sku": "RV-EB-005",
                 "short_description": "Stories and toolkits for grassroots mutual aid and local connection.",
                 "description": (
                     "Sample demo e-book. Practical templates for community kitchens, book swaps, "
                     "and neighbourhood welcome packs."
                 ),
                 "topic": "Community",
-                "price_pence": 299,
+                "price_pence": 199,
                 "cover_image": "https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=600&q=80",
                 "file_key": "ebooks/building-local-circles.txt",
                 "is_early_access": False,
@@ -182,6 +187,7 @@ def seed() -> None:
             {
                 "title": "Quiet Mornings: A Grounding Companion",
                 "slug": "quiet-mornings-companion",
+                "sku": "RV-EB-006",
                 "short_description": "Short 10-minute reflections for calmer mornings and steadier days.",
                 "description": (
                     "Sample demo e-book. Gentle prompts for breathing, journaling, and setting "
@@ -198,13 +204,14 @@ def seed() -> None:
             {
                 "title": "Community Educator Handbook",
                 "slug": "community-educator-handbook",
+                "sku": "RV-EB-007",
                 "short_description": "Facilitation methods for adult learning circles and peer workshops.",
                 "description": (
                     "Sample demo e-book. Everything you need to host welcoming, accessible "
                     "workshops in local libraries and community centres."
                 ),
                 "topic": "Education",
-                "price_pence": 399,
+                "price_pence": 199,
                 "cover_image": "https://images.unsplash.com/photo-1725582205449-9e8806132373?auto=format&fit=crop&w=600&q=80",
                 "file_key": "ebooks/learning-without-burnout.txt",
                 "is_early_access": False,
@@ -214,6 +221,7 @@ def seed() -> None:
             {
                 "title": "Resilient Habits for Everyday Life",
                 "slug": "resilient-habits-everyday-life",
+                "sku": "RV-EB-008",
                 "short_description": "Early-access preview: building small, sustainable habits that stick.",
                 "description": (
                     "Sample demo e-book marked for member early access. Active £4.99/month members "
@@ -231,11 +239,12 @@ def seed() -> None:
         for item in ebooks_data:
             existing_ebook = db.scalar(select(Ebook).where(Ebook.slug == item["slug"]))
             if not existing_ebook:
-                db.add(Ebook(**item, currency="GBP", is_published=True))
+                db.add(Ebook(**item, currency="GBP", is_published=True, product_type="digital"))
             else:
                 existing_ebook.cover_image = item["cover_image"]
                 existing_ebook.price_pence = item["price_pence"]
                 existing_ebook.created_at = item["created_at"]
+                existing_ebook.sku = item["sku"]
 
         # 4. Members-Only Bonus Resources
         member_resources_data = [

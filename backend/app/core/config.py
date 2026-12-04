@@ -24,11 +24,20 @@ class Settings(BaseSettings):
     stripe_ebook_price_id: str = "price_replace_me"
     stripe_membership_price_id: str = "price_replace_me"
 
+    # PayPal adapter (sandbox / webhook verification)
+    paypal_client_id: str = "replace_me"
+    paypal_client_secret: str = "replace_me"
+    paypal_webhook_id: str = "replace_me"
+    paypal_sandbox: bool = True
+
     # Marketing provider
     marketing_provider: str = "mock"
     brevo_api_key: str = "replace_me"
 
-    # Demo admin credentials (seeded as hashed password)
+    # Community blog submission moderation toggle (False = immediate demo publish)
+    user_posts_require_approval: bool = False
+
+    # Demo admin credentials (seeded as hashed password in the database)
     demo_admin_email: str = "admin@retrovital.demo"
     demo_admin_password: str = "retrovital-admin-demo"
 

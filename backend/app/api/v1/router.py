@@ -7,6 +7,7 @@ from app.api.v1.endpoints import (
     articles,
     auth,
     checkout,
+    contacts,
     health,
     memberships,
     products,
@@ -22,5 +23,6 @@ api_router.include_router(memberships.router)
 api_router.include_router(articles.router)
 api_router.include_router(resources.router)
 api_router.include_router(checkout.router)
+api_router.include_router(contacts.router)
 api_router.include_router(webhooks.router)
 api_router.include_router(admin.router)

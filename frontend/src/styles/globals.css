@@ -3,11 +3,16 @@
 @theme {
   --font-serif: "DM Serif Display", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --color-forest: #183B3A;
-  --color-ivory: #F5F0E6;
-  --color-terracotta: #D77D61;
+  /* WCAG 2.1 AA "Editorial Warmth & Civic Trust" palette */
+  --color-forest: #153534;
+  --color-paper: #F7F9F8;
+  --color-ivory: #F7F9F8;
+  --color-terracotta: #B54E33;
+  --color-ochre: #8A6820;
   --color-gold: #D6B979;
-  --color-charcoal: #343A38;
+  --color-ink: #222927;
+  --color-charcoal: #222927;
+  --color-muted: #4E5653;
 }
 
 @layer base {
@@ -17,8 +22,15 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-ivory);
-    color: var(--color-charcoal);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.09), transparent 38%),
+      radial-gradient(circle at 88% 14%, rgba(181, 78, 51, 0.07), transparent 36%),
+      radial-gradient(circle at 52% 88%, rgba(56, 189, 248, 0.07), transparent 44%),
+      radial-gradient(rgba(21, 53, 52, 0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed, fixed, fixed, scroll;
+    color: var(--color-ink);
     touch-action: manipulation;
   }
 
@@ -26,7 +38,13 @@
     font-family: var(--font-serif);
     color: var(--color-forest);
     text-wrap: balance;
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 7.5rem;
+  }
+
+  /* Explicit light colours on native selects for Windows dark-mode safety */
+  select {
+    background-color: #FFFFFF;
+    color: #222927;
   }
 
   a, button, input, select, textarea {
@@ -51,7 +69,7 @@
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -59,19 +77,106 @@
   }
 }
 
-@keyframes floatSlow {
-  0%, 100% {
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes blurReveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
     transform: translateY(0);
   }
-  50% {
-    transform: translateY(-6px);
+}
+
+@keyframes shinySweep {
+  0% {
+    background-position: 150% 50%;
+  }
+  100% {
+    background-position: -150% 50%;
   }
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes listFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.animate-float-slow {
-  animation: floatSlow 5.5s ease-in-out infinite;
+.animate-blur-word {
+  display: inline-block;
+  animation: blurReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shiny-text {
+  background-size: 220% 100%;
+  animation: shinySweep 4s linear infinite;
+}
+
+.animate-list-item {
+  animation: listFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marqueeLeftToRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeftToRight 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee-ltr,
+.marquee-container:focus-within .animate-marquee-ltr {
+  animation-play-state: paused;
+}
+
+/* Glassmorphism surfaces tuned for WCAG 2.1 AA text legibility */
+.glass-surface-light {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.glass-surface-dark {
+  background: rgba(21, 53, 52, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(214, 185, 121, 0.28);
+}
+
+/* Organic multi-stop brand gradients */
+.gradient-hero-canvas {
+  background:
+    radial-gradient(circle at 84% 20%, rgba(181, 78, 51, 0.09), transparent 45%),
+    radial-gradient(circle at 12% 82%, rgba(16, 185, 129, 0.1), transparent 48%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(233, 242, 238, 0.72) 55%, rgba(255, 255, 255, 0.85) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gradient-forest-rich {
+  background:
+    radial-gradient(circle at top right, rgba(214, 185, 121, 0.18), transparent 52%),
+    radial-gradient(circle at bottom left, rgba(181, 78, 51, 0.2), transparent 50%),
+    linear-gradient(135deg, #153534 0%, #1C4543 55%, #0F2726 100%);
 }

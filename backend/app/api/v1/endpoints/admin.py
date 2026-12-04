@@ -1,5 +1,6 @@
 """Minimal Admin CMS endpoints protected by admin authentication."""
 
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
@@ -7,7 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_current_admin
 from app.db.session import get_db
 from app.models.article import Article
-from app.models.customer import User
+from app.models.customer import MarketingContact, User
 from app.models.membership import MemberResource
 from app.models.order import Order
 from app.models.product import Ebook
@@ -79,6 +80,21 @@ def admin_delete_ebook(
     db.commit()
 
 
+@router.get("/articles", response_model=list[ArticleOut])
+def admin_list_articles(
+    _: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+) -> list[Article]:
+    """List all articles including pending or unpublished community submissions."""
+    return list(
+        db.scalars(
+            select(Article)
+            .options(joinedload(Article.category))
+            .order_by(Article.published_at.desc())
+        )
+    )
+
+
 @router.post("/articles", response_model=ArticleOut, status_code=status.HTTP_201_CREATED)
 def admin_create_article(
     payload: ArticleCreate,
@@ -104,8 +120,11 @@ def admin_update_article(
     article = db.scalar(select(Article).where(Article.id == article_id))
     if not article:
         raise HTTPException(status_code=404, detail="Article not found.")
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+    for field, value in updates.items():
         setattr(article, field, value)
+    if "is_published" in updates and "moderation_status" not in updates:
+        article.moderation_status = "published" if updates["is_published"] else "hidden"
     db.commit()
     return db.scalar(
         select(Article).options(joinedload(Article.category)).where(Article.id == article.id)
@@ -162,3 +181,69 @@ def admin_create_member_resource(
     db.commit()
     db.refresh(resource)
     return resource
+
+
+class GrantRegionSummary(BaseModel):
+    """Aggregated outward UK postcode summary for CIC grant applications."""
+
+    outward_postcode: str
+    orders_count: int
+    contacts_count: int
+    total_count: int
+    segments: list[str]
+
+
+def _extract_outward_postcode(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    cleaned = " ".join(raw.strip().upper().split())
+    if not cleaned:
+        return None
+    if " " in cleaned:
+        return cleaned.split(" ", 1)[0]
+    if len(cleaned) >= 5:
+        return cleaned[:-3]
+    return cleaned
+
+
+@router.get("/grant-map", response_model=list[GrantRegionSummary])
+def admin_grant_postcode_map(
+    _: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+) -> list[GrantRegionSummary]:
+    """Aggregate optional UK outward postcodes across orders and contacts for grant mapping."""
+    buckets: dict[str, dict[str, object]] = {}
+
+    def _bucket(outward: str) -> dict[str, object]:
+        if outward not in buckets:
+            buckets[outward] = {"orders": 0, "contacts": 0, "segments": set()}
+        return buckets[outward]
+
+    for order in db.scalars(select(Order).where(Order.postcode.is_not(None))):
+        outward = _extract_outward_postcode(order.postcode)
+        if outward:
+            entry = _bucket(outward)
+            entry["orders"] = int(entry["orders"]) + 1
+            if order.segment:
+                entry["segments"].add(order.segment)  # type: ignore[union-attr]
+
+    for contact in db.scalars(select(MarketingContact).where(MarketingContact.postcode.is_not(None))):
+        outward = _extract_outward_postcode(contact.postcode)
+        if outward:
+            entry = _bucket(outward)
+            entry["contacts"] = int(entry["contacts"]) + 1
+            if contact.segment:
+                entry["segments"].add(contact.segment)  # type: ignore[union-attr]
+
+    summaries = [
+        GrantRegionSummary(
+            outward_postcode=outward,
+            orders_count=int(data["orders"]),
+            contacts_count=int(data["contacts"]),
+            total_count=int(data["orders"]) + int(data["contacts"]),
+            segments=sorted(data["segments"]),  # type: ignore[arg-type]
+        )
+        for outward, data in buckets.items()
+    ]
+    summaries.sort(key=lambda item: (-item.total_count, item.outward_postcode))
+    return summaries

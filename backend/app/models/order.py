@@ -1,21 +1,23 @@
 """Order and order item models."""
 
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
 
 class Order(Base):
-    """Customer order created at checkout and confirmed via Stripe webhook."""
+    """Customer order created at checkout and confirmed via Stripe/PayPal/demo webhook."""
 
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    payment_provider: Mapped[str] = mapped_column(String(30), default="stripe", nullable=False)
     stripe_checkout_session_id: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     stripe_payment_intent_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    external_transaction_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     status: Mapped[str] = mapped_column(String(50), default="pending", nullable=False)
     total_pence: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), default="GBP", nullable=False)
@@ -28,6 +30,7 @@ class Order(Base):
     marketing_consent: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     consent_timestamp: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     consent_version: Mapped[str] = mapped_column(String(50), default="demo-v1", nullable=False)
+    shipping_address_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Attribution (UTM + affiliate)
     utm_source: Mapped[str | None] = mapped_column(String(150), nullable=True)
@@ -48,16 +51,17 @@ class Order(Base):
 
 
 class OrderItem(Base):
-    """Line item inside an order (e-book or membership)."""
+    """Line item inside an order (e-book, membership, or future physical SKU)."""
 
     __tablename__ = "order_items"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), nullable=False, index=True)
-    item_type: Mapped[str] = mapped_column(String(30), nullable=False)  # "ebook" | "membership"
+    item_type: Mapped[str] = mapped_column(String(30), nullable=False)  # "ebook" | "membership" | "physical"
     ebook_id: Mapped[int | None] = mapped_column(ForeignKey("ebooks.id"), nullable=True)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     unit_price_pence: Mapped[int] = mapped_column(Integer, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    funded_units: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     order: Mapped["Order"] = relationship("Order", back_populates="items")
